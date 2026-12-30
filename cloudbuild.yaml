@@ -1,0 +1,50 @@
+# Cloud Build CI/CD pipeline: test -> build -> push -> deploy with Cloud Trace & Secret Manager
+substitutions:
+  _REGION: us-central1
+  _REPO: mk2-kombat-coach
+  _SERVICE_NAME: mk2-kombat-coach-prod
+
+steps:
+  - name: "python:3.12-slim"
+    id: "unit-tests"
+    entrypoint: bash
+    args:
+      - "-c"
+      - |
+        pip install --no-cache-dir -e ".[dev]"
+        pytest tests/test_unit.py -v
+
+  - name: "gcr.io/cloud-builders/docker"
+    id: "build-image"
+    args:
+      - "build"
+      - "-t"
+      - "${_REGION}-docker.pkg.dev/${PROJECT_ID}/${_REPO}/agent:${SHORT_SHA}"
+      - "-t"
+      - "${_REGION}-docker.pkg.dev/${PROJECT_ID}/${_REPO}/agent:latest"
+      - "."
+
+  - name: "gcr.io/cloud-builders/docker"
+    id: "push-image"
+    args:
+      - "push"
+      - "--all-tags"
+      - "${_REGION}-docker.pkg.dev/${PROJECT_ID}/${_REPO}/agent"
+
+  - name: "gcr.io/google.com/cloudsdktool/cloud-sdk"
+    id: "deploy-cloud-run"
+    entrypoint: gcloud
+    args:
+      - "run"
+      - "deploy"
+      - "${_SERVICE_NAME}"
+      - "--image=${_REGION}-docker.pkg.dev/${PROJECT_ID}/${_REPO}/agent:${SHORT_SHA}"
+      - "--region=${_REGION}"
+      - "--service-account=mk2-coach-sa-prod@${PROJECT_ID}.iam.gserviceaccount.com"
+      - "--set-env-vars=GOOGLE_CLOUD_PROJECT=${PROJECT_ID},GOOGLE_CLOUD_LOCATION=${_REGION},GOOGLE_GENAI_USE_VERTEXAI=TRUE,ENABLE_CLOUD_LOGGING=true,ENABLE_CLOUD_TRACE=true,ENABLE_CLOUD_DLP=true"
+      - "--set-secrets=MK2_SESSION_DB_URL=mk2-session-db-url:latest"
+      - "--allow-unauthenticated"
+
+images:
+  - "${_REGION}-docker.pkg.dev/${PROJECT_ID}/${_REPO}/agent:${SHORT_SHA}"
+  - "${_REGION}-docker.pkg.dev/${PROJECT_ID}/${_REPO}/agent:latest"

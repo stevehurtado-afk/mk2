@@ -1,0 +1,5 @@
+project_id       = "your-gcp-project-id"
+region           = "us-central1"
+environment      = "dev"
+container_image  = "us-central1-docker.pkg.dev/your-gcp-project-id/mk2-kombat-coach/agent:latest"
+enable_cloud_dlp = true

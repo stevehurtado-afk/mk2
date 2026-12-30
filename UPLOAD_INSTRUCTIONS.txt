@@ -1,0 +1,29 @@
+MK2 KOMBAT COACH — SIMPLE GITHUB UPLOAD GUIDE
+=============================================
+
+OPTION 1: EASIEST (1-COMMAND SCRIPT — RECOMMENDED)
+Ensures ALL 34 files — including hidden dotfiles (.gitignore, .env.example,
+.github/workflows/ci.yml) — are uploaded directly at your repo ROOT.
+
+  1. Unzip mk2-kombat-coach-package.zip.
+  2. Open Terminal (Mac/Linux) or Git Bash (Windows), cd into the unzipped
+     mk2-kombat-coach-package/ folder, and run:
+
+       bash upload_to_github.sh
+
+  3. Paste your public GitHub repo URL, enter your personal GitHub name/email,
+     and follow the prompt (GitHub will ask to sign in if needed).
+
+OPTION 2: GITHUB DESKTOP (NO TERMINAL NEEDED)
+  1. Clone your empty public repo in GitHub Desktop.
+  2. Copy ALL files and folders INSIDE mk2-kombat-coach/ (press Cmd+Shift+.
+     on Mac to show hidden files like .gitignore, .env.example, and .github/)
+     directly into your cloned repo root folder.
+     IMPORTANT: Copy the contents INSIDE mk2-kombat-coach/, NOT the outer
+     mk2-kombat-coach folder itself, so agent.py and README.md sit at the root.
+  3. Commit to main and click "Push origin".
+
+SUBMIT TO THE EVALUATOR:
+  1. Open: https://fde-project-evaluator-510868799189.us-central1.run.app/login
+  2. Enter your root GitHub URL: https://github.com/<your-username>/<your-repo>
+  3. Click "Evaluate Project" (YouTube video is optional).
